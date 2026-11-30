@@ -68,7 +68,7 @@ function expand(node: unknown): unknown {
   if (Array.isArray(node)) return node.map(expand);
   if ("props" in node && "type" in node) {
     const el = node as El;
-    if (typeof el.type === "function" && ["ConsentDocuments", "ConsentDocumentList"].includes(el.type.name)) {
+    if (typeof el.type === "function" && ["ConsentDocuments", "ConsentDocumentList", "ConsentState"].includes(el.type.name)) {
       return expand((el.type as (p: unknown) => unknown)(el.props));
     }
     return { ...el, props: { ...el.props, children: expand(el.props.children) } };

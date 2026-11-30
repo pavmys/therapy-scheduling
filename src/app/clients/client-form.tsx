@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Mous
 import { ActionMessage } from "@/components/ui/action-message";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -165,119 +166,151 @@ export function ClientForm() {
     <form ref={formRef} key={state?.seq ?? 0} action={formAction} noValidate>
       {/* Поки триває дія, поля не редагуються: відповідь перемальовує форму значеннями на момент запиту, тож пізніші
           правки зникли б (AC-INTAKE-06, -08: поля форми не змінено). FormData знято раніше — у момент відправлення. */}
-      <fieldset disabled={pending} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-        <DraftRequest text={requestText} onTextChange={setRequestText} onDraft={askDraft} pending={pending} drafting={pending && intent === "draft"} result={draft} />
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="card-type">Client type</Label>
-          <NativeSelect
-            id="card-type"
-            name="client_type"
-            defaultValue={values ? values.clientType : clientType}
-            onChange={(e) => setClientType(e.target.value)}
-            aria-invalid={invalid("clientType")}
-            aria-describedby={describe("clientType")}
-          >
-            <NativeSelectOption value="adult">Adult</NativeSelectOption>
-            <NativeSelectOption value="child">Child</NativeSelectOption>
-          </NativeSelect>
-          <FieldError id="card-error-clientType" message={errors.clientType} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="card-name">Name</Label>
-          <Input
-            id="card-name"
-            name="full_name"
-            type="text"
-            defaultValue={values?.fullName}
-            aria-invalid={invalid("fullName") ?? invalid("client")}
-            aria-describedby={describe("fullName") ?? describe("client")}
-          />
-          <FieldError id="card-error-fullName" message={errors.fullName} />
-        </div>
-        <div className="flex flex-wrap gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="card-dob">Date of birth</Label>
-            <Input
-              id="card-dob"
-              name="date_of_birth"
-              type="date"
-              className="w-auto tabular-nums"
-              defaultValue={values?.dateOfBirth}
-              aria-invalid={invalid("dateOfBirth")}
-              aria-describedby={describe("dateOfBirth")}
+      <fieldset disabled={pending} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
+        {/* Дві картки однієї форми (план UI, 5.1): чернетка бере значення з тієї самої FormData, що й створення. */}
+        <Card>
+          <CardHeader>
+            <h2 className="font-heading text-lg font-semibold">Draft from the intake request</h2>
+            <CardDescription>Optional. Paste the request and check the draft before you create the card.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DraftRequest
+              text={requestText}
+              onTextChange={setRequestText}
+              onDraft={askDraft}
+              pending={pending}
+              drafting={pending && intent === "draft"}
+              result={draft}
             />
-            <FieldError id="card-error-dateOfBirth" message={errors.dateOfBirth} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="card-language">Session language</Label>
-            <NativeSelect
-              id="card-language"
-              name="session_language"
-              defaultValue={values?.sessionLanguage ?? ""}
-              aria-invalid={invalid("sessionLanguage")}
-              aria-describedby={describe("sessionLanguage")}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <h2 className="font-heading text-lg font-semibold">Client details</h2>
+            <CardDescription>All fields are required.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="card-type">Client type</Label>
+              <NativeSelect
+                id="card-type"
+                aria-required="true"
+                name="client_type"
+                defaultValue={values ? values.clientType : clientType}
+                onChange={(e) => setClientType(e.target.value)}
+                aria-invalid={invalid("clientType")}
+                aria-describedby={describe("clientType")}
+              >
+                <NativeSelectOption value="adult">Adult</NativeSelectOption>
+                <NativeSelectOption value="child">Child</NativeSelectOption>
+              </NativeSelect>
+              <FieldError id="card-error-clientType" message={errors.clientType} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="card-name">Name</Label>
+              <Input
+                id="card-name"
+                aria-required="true"
+                name="full_name"
+                type="text"
+                defaultValue={values?.fullName}
+                aria-invalid={invalid("fullName") ?? invalid("client")}
+                aria-describedby={describe("fullName") ?? describe("client")}
+              />
+              <FieldError id="card-error-fullName" message={errors.fullName} />
+            </div>
+            <div className="flex flex-wrap gap-4">
+              {/* Стала ширина колонки: помилка переноситься, а поле дати не «стрибає» (план UI, 5.5). */}
+              <div className="flex w-48 flex-col gap-2">
+                <Label htmlFor="card-dob">Date of birth</Label>
+                <Input
+                  id="card-dob"
+                  aria-required="true"
+                  name="date_of_birth"
+                  type="date"
+                  className="w-auto tabular-nums"
+                  defaultValue={values?.dateOfBirth}
+                  aria-invalid={invalid("dateOfBirth")}
+                  aria-describedby={describe("dateOfBirth")}
+                />
+                <FieldError id="card-error-dateOfBirth" message={errors.dateOfBirth} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="card-language">Session language</Label>
+                <NativeSelect
+                  id="card-language"
+                  aria-required="true"
+                  name="session_language"
+                  defaultValue={values?.sessionLanguage ?? ""}
+                  aria-invalid={invalid("sessionLanguage")}
+                  aria-describedby={describe("sessionLanguage")}
+                >
+                  <NativeSelectOption value="">Select a language…</NativeSelectOption>
+                  <NativeSelectOption value="English">English</NativeSelectOption>
+                  <NativeSelectOption value="Spanish">Spanish</NativeSelectOption>
+                </NativeSelect>
+                <FieldError id="card-error-sessionLanguage" message={errors.sessionLanguage} />
+              </div>
+            </div>
+            {clientType === "child" ? (
+              <>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="card-guardian-name">Guardian&apos;s name</Label>
+                  <Input
+                    id="card-guardian-name"
+                    aria-required="true"
+                    name="guardian_name"
+                    type="text"
+                    defaultValue={values?.guardianName}
+                    aria-invalid={invalid("guardian")}
+                    aria-describedby={describe("guardian")}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="card-guardian-email">Guardian&apos;s email</Label>
+                  {/* type="text": формат перевіряє сервер, щоб повідомлення було однаковим (AC-CARD-03). */}
+                  <Input
+                    id="card-guardian-email"
+                    aria-required="true"
+                    name="guardian_email"
+                    type="text"
+                    autoComplete="off"
+                    defaultValue={values?.guardianEmail}
+                    aria-invalid={invalid("guardian")}
+                    aria-describedby={describe("guardian")}
+                  />
+                  <FieldError id="card-error-guardian" message={errors.guardian} />
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="card-email">Email</Label>
+                {/* type="text": формат перевіряє сервер, щоб повідомлення було однаковим (AC-HOLD-15). */}
+                <Input
+                  id="card-email"
+                  aria-required="true"
+                  name="email"
+                  type="text"
+                  autoComplete="off"
+                  defaultValue={values?.email}
+                  aria-invalid={invalid("client")}
+                  aria-describedby={describe("client")}
+                />
+                <FieldError id="card-error-client" message={errors.client} />
+              </div>
+            )}
+            {created && !created.errors ? <ActionMessage ok={created.ok} message={created.message} /> : null}
+            <Button
+              type="submit"
+              disabled={pending}
+              pending={pending && intent === "create"}
+              onClick={() => setIntent("create")}
+              className="self-start"
             >
-              <NativeSelectOption value="">Select a language…</NativeSelectOption>
-              <NativeSelectOption value="English">English</NativeSelectOption>
-              <NativeSelectOption value="Spanish">Spanish</NativeSelectOption>
-            </NativeSelect>
-            <FieldError id="card-error-sessionLanguage" message={errors.sessionLanguage} />
-          </div>
-        </div>
-        {clientType === "child" ? (
-          <>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="card-guardian-name">Guardian&apos;s name</Label>
-              <Input
-                id="card-guardian-name"
-                name="guardian_name"
-                type="text"
-                defaultValue={values?.guardianName}
-                aria-invalid={invalid("guardian")}
-                aria-describedby={describe("guardian")}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="card-guardian-email">Guardian&apos;s email</Label>
-              {/* type="text": формат перевіряє сервер, щоб повідомлення було однаковим (AC-CARD-03). */}
-              <Input
-                id="card-guardian-email"
-                name="guardian_email"
-                type="text"
-                autoComplete="off"
-                defaultValue={values?.guardianEmail}
-                aria-invalid={invalid("guardian")}
-                aria-describedby={describe("guardian")}
-              />
-              <FieldError id="card-error-guardian" message={errors.guardian} />
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="card-email">Email</Label>
-            {/* type="text": формат перевіряє сервер, щоб повідомлення було однаковим (AC-HOLD-15). */}
-            <Input
-              id="card-email"
-              name="email"
-              type="text"
-              autoComplete="off"
-              defaultValue={values?.email}
-              aria-invalid={invalid("client")}
-              aria-describedby={describe("client")}
-            />
-            <FieldError id="card-error-client" message={errors.client} />
-          </div>
-        )}
-        {created && !created.errors ? <ActionMessage ok={created.ok} message={created.message} /> : null}
-        <Button
-          type="submit"
-          disabled={pending}
-          pending={pending && intent === "create"}
-          onClick={() => setIntent("create")}
-          className="self-start"
-        >
-          Create client card
-        </Button>
+              Create client card
+            </Button>
+          </CardContent>
+        </Card>
       </fieldset>
     </form>
   );

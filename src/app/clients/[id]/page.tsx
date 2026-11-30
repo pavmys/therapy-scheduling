@@ -1,9 +1,10 @@
-import { Lock } from "lucide-react";
+import { CircleCheck, CircleDashed, Lock } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
 import { LinkPending } from "@/components/ui/link-pending";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { accessFor } from "@/lib/access";
@@ -50,6 +51,14 @@ function ConsentDocumentList({ clientId, docs, staff }: { clientId: string; docs
   const sorted = sortConsentDocuments(docs);
   return (
     <CardContent className="flex flex-col gap-4">
+      {/* «No consent documents yet.» / «Missing signatures: …» / «All consent documents signed.» — дослівно з AC;
+          підсумок — над таблицею (план UI, 4.4). */}
+      <p
+        className={sorted.length > 0 ? "text-sm font-medium" : "text-sm text-muted-foreground"}
+        data-testid="consent-summary"
+      >
+        {consentSummary(sorted)}
+      </p>
       {sorted.length > 0 ? (
         <Table data-testid="consent-list">
           <TableHeader>
@@ -71,8 +80,8 @@ function ConsentDocumentList({ clientId, docs, staff }: { clientId: string; docs
                     <LinkPending className="inset-x-0" />
                   </Link>
                 </TableCell>
-                <TableCell className={doc.signed_at ? "tabular-nums" : "text-muted-foreground"}>
-                  {consentStateLabel(doc.signed_at)}
+                <TableCell>
+                  <ConsentState signedAt={doc.signed_at} />
                 </TableCell>
                 {staff ? (
                   <TableCell className="text-right">
@@ -84,16 +93,19 @@ function ConsentDocumentList({ clientId, docs, staff }: { clientId: string; docs
           </TableBody>
         </Table>
       ) : null}
-      {/* «No consent documents yet.» / «Missing signatures: …» / «All consent documents signed.» — дослівно з AC. */}
-      <p
-        className={sorted.length > 0 ? "text-sm" : "text-sm text-muted-foreground"}
-        data-testid="consent-summary"
-      >
-        {consentSummary(sorted)}
-      </p>
       {/* Сформувати знову не запропоновано («Припущення» PM): кнопка — лише поки документів немає. */}
       {staff && sorted.length === 0 ? <PrepareConsentForm clientId={clientId} /> : null}
     </CardContent>
+  );
+}
+
+// Стан документа — іконка + підпис дослівно (AC-DOC-03, -05); нейтральний бейдж, без нового кольору (план UI, 4.4).
+function ConsentState({ signedAt }: { signedAt: string | null }) {
+  return (
+    <Badge variant={signedAt ? "secondary" : "outline"} className="tabular-nums">
+      {signedAt ? <CircleCheck aria-hidden="true" /> : <CircleDashed aria-hidden="true" />}
+      {consentStateLabel(signedAt)}
+    </Badge>
   );
 }
 
@@ -154,14 +166,11 @@ export default async function ClientCardPage({ params }: PageProps<"/clients/[id
   return (
     <StaffNav email={email} title="Client card" role={role} back={backToClients(role)}>
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row flex-wrap items-center gap-2">
           <h2 className="font-heading text-lg font-semibold">{client.full_name}</h2>
-          {/* Статус страхування — текстом, не кольором (AC-INS-01…04; «Припущення» PM). */}
-          <p className="text-sm" data-testid="insurance-status">
-            {insuranceLine(client.insurance_status)}
-          </p>
+          <Badge variant="secondary">{clientTypeLabel(client.client_type)}</Badge>
         </CardHeader>
-        <CardContent className="flex flex-col gap-6">
+        <CardContent>
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-3 text-sm" data-testid="client-card">
             {rows.map(([label, value]) => (
               <div key={label} className="contents">
@@ -170,6 +179,17 @@ export default async function ClientCardPage({ params }: PageProps<"/clients/[id
               </div>
             ))}
           </dl>
+        </CardContent>
+      </Card>
+      {/* Окремий блок «Insurance» (план UI, 4.3). Статус — текстом, не кольором (AC-INS-01…04; «Припущення» PM). */}
+      <Card data-testid="insurance-block">
+        <CardHeader>
+          <h2 className="font-heading text-lg font-semibold">Insurance</h2>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <p className="text-sm" data-testid="insurance-status">
+            {insuranceLine(client.insurance_status)}
+          </p>
           {/* Змінити статус пропонуємо лише staff; терапевту форму не рендеримо взагалі (AC-INS-04). */}
           {role === "staff" ? <InsuranceForm clientId={id} status={client.insurance_status} /> : null}
         </CardContent>
