@@ -1,5 +1,4 @@
 import { Lock } from "lucide-react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SignConsentForm } from "@/app/clients/[id]/consent-forms";
 import { StaffNav } from "@/app/staff-nav";
@@ -37,13 +36,12 @@ export default async function ConsentDocumentPage({ params }: PageProps<"/client
 
   if (!client) {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-        <StaffNav email={email} title="Consent document" role={role} />
+      <StaffNav email={email} title="Consent document" role={role}>
         <Alert data-testid="client-no-access">
           <Lock aria-hidden="true" />
           <AlertDescription className="text-foreground">{missingClientMessage(role)}</AlertDescription>
         </Alert>
-      </main>
+      </StaffNav>
     );
   }
 
@@ -61,8 +59,12 @@ export default async function ConsentDocumentPage({ params }: PageProps<"/client
 
   const title = consentTitle(doc.kind);
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-      <StaffNav email={email} title={title} role={role} />
+    <StaffNav
+      email={email}
+      title={title}
+      role={role}
+      back={{ href: `/clients/${id}`, label: "Back to the client card" }}
+    >
       <Card data-testid="consent-document">
         <CardHeader className="flex flex-col gap-1">
           <p className="text-sm">Client: {client.full_name}</p>
@@ -92,9 +94,6 @@ export default async function ConsentDocumentPage({ params }: PageProps<"/client
           )}
         </CardContent>
       </Card>
-      <Link href={`/clients/${id}`} className="self-start text-sm text-primary underline-offset-4 hover:underline">
-        Back to the client card
-      </Link>
-    </main>
+    </StaffNav>
   );
 }

@@ -51,6 +51,8 @@ function texts(node: unknown, out: string[] = []): string[] {
     if (typeof el.type === "function" && el.type.name === "ClientsTable") {
       return texts((el.type as (p: unknown) => unknown)(el.props), out);
     }
+    // Основна дія сторінки — у пропсі `actions` заголовка StaffNav (ADR 0009), вміст — у `children`.
+    texts(el.props.actions, out);
     texts(el.props.children, out);
   }
   return out;

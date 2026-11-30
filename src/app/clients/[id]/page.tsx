@@ -98,6 +98,10 @@ function ConsentDocumentList({ clientId, docs, staff }: { clientId: string; docs
 // Картка клієнта за прямим посиланням. Що повернула база під RLS — те й показуємо: чужа картка, картка клієнта з
 // простроченим утриманням чи неіснуюча — 0 рядків, і роль бачить лише повідомлення без імен і назв полів
 // (AC-CARD-05, AC-CARD-08, AC-CARD-16: staff — «картки немає», терапевт — відмова).
+function backToClients(role: "staff" | "therapist") {
+  return { href: "/clients", label: role === "therapist" ? "Back to my clients" : "Back to clients" };
+}
+
 export default async function ClientCardPage({ params }: PageProps<"/clients/[id]">) {
   const user = await getCurrentUser();
   const access = accessFor(user);
@@ -119,13 +123,12 @@ export default async function ClientCardPage({ params }: PageProps<"/clients/[id
 
   if (!client) {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-        <StaffNav email={email} title="Client card" role={role} />
+      <StaffNav email={email} title="Client card" role={role} back={backToClients(role)}>
         <Alert data-testid="client-no-access">
           <Lock aria-hidden="true" />
           <AlertDescription className="text-foreground">{missingClientMessage(role)}</AlertDescription>
         </Alert>
-      </main>
+      </StaffNav>
     );
   }
 
@@ -147,8 +150,7 @@ export default async function ClientCardPage({ params }: PageProps<"/clients/[id
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-      <StaffNav email={email} title="Client card" role={role} />
+    <StaffNav email={email} title="Client card" role={role} back={backToClients(role)}>
       <Card>
         <CardHeader>
           <h2 className="font-heading text-lg font-semibold">{client.full_name}</h2>
@@ -171,6 +173,6 @@ export default async function ClientCardPage({ params }: PageProps<"/clients/[id
         </CardContent>
       </Card>
       <ConsentDocuments clientId={id} docs={consentError ? null : (consentDocs ?? [])} staff={role === "staff"} />
-    </main>
+    </StaffNav>
   );
 }

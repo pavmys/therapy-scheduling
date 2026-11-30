@@ -76,8 +76,7 @@ export default async function HoldsPage() {
   const slotOf = new Map(rows.map((h) => [h.id, h.slot]));
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-12">
-      <StaffNav email={email} title="Holds" />
+    <StaffNav email={email} title="Holds" width="wide" description="Confirm holds before they expire.">
 
       {error ? (
         <ActionMessage ok={false} message="Could not load holds. Try again." />
@@ -132,6 +131,6 @@ export default async function HoldsPage() {
           </div>
         </ConfirmFeedback>
       )}
-    </main>
+    </StaffNav>
   );
 }
