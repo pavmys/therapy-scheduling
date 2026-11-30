@@ -93,8 +93,12 @@ export default async function SlotsPage({ searchParams }: PageProps<"/slots">) {
     `/slots?${new URLSearchParams({ therapist: therapistId, date: d, ...(clientQuery ? { client_q: clientQuery } : {}) })}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-12">
-      <StaffNav email={email} title="Slots" />
+    <StaffNav
+      email={email}
+      title="Slots"
+      width="wide"
+      description="Pick a therapist and a day, then hold a free slot for a client."
+    >
 
       {/* key: при переході «Previous / Next day» React не скидає defaultValue полів — нова форма на кожен вибір. */}
       <Card>
@@ -170,6 +174,6 @@ export default async function SlotsPage({ searchParams }: PageProps<"/slots">) {
           </ul>
         </section>
       )}
-    </main>
+    </StaffNav>
   );
 }

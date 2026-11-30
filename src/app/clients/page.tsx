@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -28,8 +28,13 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
   if (access === "therapist") {
     const { data: clients, error } = await supabase.from("clients").select(COLUMNS).order("full_name");
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-        <StaffNav email={email} title="My clients" role="therapist" />
+      <StaffNav
+        email={email}
+        title="My clients"
+        role="therapist"
+        width="wide"
+        description="Clients with a hold or a session with you."
+      >
         <Card>
           <CardContent className="flex flex-col gap-4">
             {error ? (
@@ -43,7 +48,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
             )}
           </CardContent>
         </Card>
-      </main>
+      </StaffNav>
     );
   }
 
@@ -56,16 +61,18 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
   const { data: clients, error } = await request;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-      <StaffNav email={email} title="Clients" />
-
+    <StaffNav
+      email={email}
+      title="Clients"
+      width="wide"
+      description="Find a client card or create one from an intake form."
+      actions={
+        <Link href="/clients/new" className={buttonVariants()}>
+          New client card
+        </Link>
+      }
+    >
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <h2 className="font-heading text-lg font-semibold">Client cards</h2>
-          <Link href="/clients/new" className={buttonVariants()}>
-            New client card
-          </Link>
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <form className="flex items-end gap-2">
             <div className="flex flex-1 flex-col gap-2">
@@ -93,7 +100,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           )}
         </CardContent>
       </Card>
-    </main>
+    </StaffNav>
   );
 }
 

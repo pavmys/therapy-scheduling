@@ -9,12 +9,11 @@ import { STAFF_ONLY_PAGE_MESSAGE } from "@/lib/access";
 // його без рендера).
 export function staffOnlyPage(email: string | null, title: string, message: string = STAFF_ONLY_PAGE_MESSAGE) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-12">
-      <StaffNav email={email} title={title} role="therapist" />
+    <StaffNav email={email} title={title} role="therapist">
       <Alert data-testid="staff-only">
         <Lock aria-hidden="true" />
         <AlertDescription className="text-foreground">{message}</AlertDescription>
       </Alert>
-    </main>
+    </StaffNav>
   );
 }

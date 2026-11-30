@@ -25,8 +25,13 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
   const { week, days, clientName, error } = await loadTherapistWeek(user.supabase, user.id, date, now);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-12">
-      <StaffNav email={user.email} title="My schedule" role="therapist" />
+    <StaffNav
+      email={user.email}
+      title="My schedule"
+      role="therapist"
+      width="wide"
+      description="Your slots, holds and sessions from Monday to Sunday."
+    >
 
       <div className="flex items-center justify-between text-sm">
         <Link href={`/schedule?week=${addDays(week.monday, -7)}`} className={navLink}>
@@ -75,6 +80,6 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
           ))}
         </div>
       )}
-    </main>
+    </StaffNav>
   );
 }

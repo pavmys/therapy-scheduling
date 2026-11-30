@@ -20,16 +20,20 @@ export default async function NewClientCardPage() {
   if (access === "therapist") return staffOnlyPage(user!.email, "New client card", FORBIDDEN_MESSAGE);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-      <StaffNav email={user!.email} title="New client card" />
+    <StaffNav
+      email={user!.email}
+      title="New client card"
+      width="narrow"
+      back={{ href: "/clients", label: "Back to clients" }}
+    >
       <Card>
         <CardHeader>
           <h2 className="font-heading text-lg font-semibold">From the intake form</h2>
         </CardHeader>
-        <CardContent className="max-w-xl">
+        <CardContent>
           <ClientForm />
         </CardContent>
       </Card>
-    </main>
+    </StaffNav>
   );
 }
