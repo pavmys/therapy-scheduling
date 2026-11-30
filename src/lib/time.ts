@@ -107,6 +107,14 @@ export function practiceWeekRange(date: string): { monday: string; sunday: strin
   };
 }
 
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+// Скорочена назва дня тижня для дати «YYYY-MM-DD» (англійська, як увесь інтерфейс): «Fri».
+export function weekdayShort(date: string): string {
+  const [y, m, d] = parseDate(date);
+  return WEEKDAYS[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7];
+}
+
 export function practiceToday(now: Date): string {
   return formatPracticeDate(now);
 }
