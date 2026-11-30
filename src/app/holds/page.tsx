@@ -1,9 +1,13 @@
+import { Inbox } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
 import { staffOnlyPage } from "@/app/staff-only";
 import { accessFor } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { ActionMessage } from "@/components/ui/action-message";
+import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { holdsList } from "@/lib/holds/status";
@@ -81,7 +85,18 @@ export default async function HoldsPage() {
       {error ? (
         <ActionMessage ok={false} message="Could not load holds. Try again." />
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No holds waiting for a decision.</p>
+        <EmptyState
+          icon={Inbox}
+          className="border"
+          data-testid="holds-empty"
+          action={
+            <Link href="/slots" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+              Go to Slots
+            </Link>
+          }
+        >
+          No holds waiting for a decision.
+        </EmptyState>
       ) : (
         <ConfirmFeedback>
           <div className="rounded-lg border bg-card px-2">

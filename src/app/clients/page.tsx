@@ -1,9 +1,13 @@
+import { SearchX, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
+import { LinkPending } from "@/components/ui/link-pending";
+import { cn } from "cn";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -42,9 +46,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
             ) : clients && clients.length > 0 ? (
               <ClientsTable clients={clients} />
             ) : (
-              <p className="text-sm text-muted-foreground" data-testid="clients-empty">
+              <EmptyState icon={Users} data-testid="clients-empty">
                 {clientsEmptyMessage("therapist")}
-              </p>
+              </EmptyState>
             )}
           </CardContent>
         </Card>
@@ -67,8 +71,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
       width="wide"
       description="Find a client card or create one from an intake form."
       actions={
-        <Link href="/clients/new" className={buttonVariants()}>
+        <Link href="/clients/new" className={cn(buttonVariants(), "relative")}>
           New client card
+          <LinkPending />
         </Link>
       }
     >
@@ -94,9 +99,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           ) : clients && clients.length > 0 ? (
             <ClientsTable clients={clients} />
           ) : (
-            <p className="text-sm text-muted-foreground" data-testid="clients-empty">
+            <EmptyState icon={query ? SearchX : Users} data-testid="clients-empty">
               {clientsEmptyMessage("staff", query)}
-            </p>
+            </EmptyState>
           )}
         </CardContent>
       </Card>
@@ -120,8 +125,9 @@ function ClientsTable({ clients }: { clients: (ClientView & { id: string })[] })
         {clients.map((c) => (
           <TableRow key={c.id}>
             <TableCell className="font-medium">
-              <Link href={`/clients/${c.id}`} className="text-primary underline-offset-4 hover:underline">
+              <Link href={`/clients/${c.id}`} className="relative text-primary underline-offset-4 hover:underline">
                 {c.full_name}
+                <LinkPending className="inset-x-0" />
               </Link>
             </TableCell>
             <TableCell>{clientTypeLabel(c.client_type)}</TableCell>

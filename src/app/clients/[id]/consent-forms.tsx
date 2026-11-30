@@ -13,7 +13,7 @@ export function PrepareConsentForm({ clientId }: { clientId: string }) {
   return (
     <form action={formAction} className="flex flex-col gap-3" data-testid="consent-prepare-form">
       <input type="hidden" name="client_id" value={clientId} />
-      <Button type="submit" variant="secondary" disabled={pending} className="self-start">
+      <Button type="submit" variant="secondary" pending={pending} className="self-start">
         Prepare consent documents
       </Button>
       {state && !state.ok ? <ActionMessage ok={false} message={state.message} /> : null}
@@ -40,7 +40,7 @@ export function SignConsentForm({
         type="submit"
         variant={primary ? "default" : "outline"}
         size={primary ? "default" : "sm"}
-        disabled={pending}
+        pending={pending}
         aria-label={`Mark ${title} as signed`}
       >
         Mark as signed

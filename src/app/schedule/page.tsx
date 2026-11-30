@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
+import { LinkPending } from "@/components/ui/link-pending";
+import { cn } from "cn";
 import { ActionMessage } from "@/components/ui/action-message";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -9,7 +11,7 @@ import { loadTherapistWeek } from "@/lib/schedule/load";
 import { addDays, formatPracticeDateTime, formatPracticeTime, isPracticeDate, practiceToday } from "@/lib/time";
 
 const WEEKDAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const navLink = buttonVariants({ variant: "ghost", size: "sm" });
+const navLink = cn(buttonVariants({ variant: "ghost", size: "sm" }), "relative");
 
 // Тижневий розклад терапевта: лише власні слоти, утримання й сеанси, пн–нд, перемикання тижнів
 // (AC-HOLD-09, AC-HOLD-21, AC-HOLD-30, AC-HOLD-31).
@@ -36,12 +38,14 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
       <div className="flex items-center justify-between text-sm">
         <Link href={`/schedule?week=${addDays(week.monday, -7)}`} className={navLink}>
           ← Previous week
+          <LinkPending />
         </Link>
         <span className="font-medium tabular-nums" data-testid="week-range">
           {week.monday} – {week.sunday}
         </span>
         <Link href={`/schedule?week=${addDays(week.monday, 7)}`} className={navLink}>
           Next week →
+          <LinkPending />
         </Link>
       </div>
 

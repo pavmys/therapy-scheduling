@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
+import { LinkPending } from "@/components/ui/link-pending";
+import { cn } from "cn";
 import { staffOnlyPage } from "@/app/staff-only";
 import { accessFor } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
@@ -23,7 +25,7 @@ import {
 } from "@/lib/time";
 import { HoldForm } from "./hold-form";
 
-const navLink = buttonVariants({ variant: "ghost", size: "sm" });
+const navLink = cn(buttonVariants({ variant: "ghost", size: "sm" }), "relative");
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
@@ -138,10 +140,12 @@ export default async function SlotsPage({ searchParams }: PageProps<"/slots">) {
       <div className="flex items-center justify-between text-sm">
         <Link href={link(addDays(date, -1))} className={navLink}>
           ← Previous day
+          <LinkPending />
         </Link>
         <span className="font-medium tabular-nums">{date}</span>
         <Link href={link(addDays(date, 1))} className={navLink}>
           Next day →
+          <LinkPending />
         </Link>
       </div>
 

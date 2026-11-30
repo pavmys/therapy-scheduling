@@ -139,6 +139,9 @@
 | `Badge` / `StatusBadge` | статуси домену | статус — іконка + підпис + колір, підписи дослівно з вимог PM |
 | `Alert` | `default`, `destructive`, `success` | `default` — відмова в доступі (з `Lock`) і «Без ролі»; `destructive` — помилка (червоний текст і рамка); `success` — результат дії; текст — дослівно з AC |
 | `ActionMessage` | `ok` — `true` / `false` | результат дії форми й помилка завантаження: обгортка `Alert` `success` з `CircleCheck` і `role="status"` або `Alert` `destructive` з `CircleAlert` і `role="alert"`; у сторінках — замість ручного `Alert` |
+| `EmptyState` (на `Empty` shadcn) | `icon`, `action` | порожній список: іконка lucide у приглушеному колі, текст — дослівно з AC (`children`), необов'язкова дія `secondary` `sm`; без рамки в картці, `border` — поза карткою |
+| `Button` `pending` | — | дія триває: `disabled`, `aria-busy`, спінер `Loader2` перед підписом; підпис не змінюється. Форми з `useActionState` передають `pending`, інші — `SubmitButton` (`useFormStatus`) |
+| `LinkPending` | — | смужка `bg-primary` під посиланням, поки сторінка вантажиться (`useLinkStatus`); посилання — `relative`; у пунктах меню, «назад», «Previous/Next», іменах клієнтів і документів |
 | `Dialog` | — | підтвердження дії, якщо PM його вимагатиме |
 
 Статуси (`StatusBadge`, іконки — `lucide-react`):
@@ -155,13 +158,14 @@
 
 | Стан | Як виглядає | Приклад тексту |
 |---|---|---|
-| Порожній список | `text-sm text-muted-foreground` у межах картки, без ілюстрацій | «No holds waiting for a decision.», «No clients yet. Clients appear here when a scheduler holds a slot with you.» |
+| Порожній список | `EmptyState`: іконка в колі + `text-sm text-muted-foreground`, за потреби дія; без ілюстрацій | «No holds waiting for a decision.», «No clients yet. Clients appear here when a scheduler holds a slot with you.» |
 | Помилка дії | `Alert` `destructive` під формою; введене лишається у формі | «Enter the guardian's name and a valid email.», «This hold has expired. Hold the slot again.» |
 | Помилка завантаження | `Alert` `destructive` замість списку | «Could not load holds. Try again.» |
 | Відмова в доступі | `Alert` з іконкою `Lock` і текстом PM, без імен, кількостей і назв полів | «You don't have access to this client.» |
 | Без ролі | лише повідомлення, жодних даних | «Your account has no access yet. Contact an administrator.» |
 | Не увійшов | лише сторінка входу | — |
-| Завантаження | кнопка `disabled` під час відправлення форми | — |
+| Завантаження (дія) | `Button` `pending`: неактивна, спінер, `aria-busy`; у формі з двома діями — спінер лише на тій, що запущена | — |
+| Перехід між сторінками | `LinkPending` під натиснутим посиланням; `loading.tsx` не використовуємо — він ховав би панель застосунку (ADR 0009) | — |
 | Успіх | `Alert` з `bg-success text-success-foreground` (role="status") | «Hold created.» |
 | Відсутнє значення | `text-muted-foreground` | «Not provided» |
 
@@ -171,6 +175,7 @@
 ## 7. Доступність — мінімум
 
 - Label у кожного поля; помилка поля пов'язана з полем (`aria-describedby`), повідомлення форми — `role="alert"`.
+- Після відповіді з помилками полів фокус переходить на перше поле з `aria-invalid="true"`.
 - Видимий фокус: кільце `ring` (`focus-visible:ring-3 ring-ring/50` у компонентах); Tab проходить форму по порядку.
 - Контраст — таблиця в розділі 2.
 - Статус ніколи не лише кольором — поруч завжди іконка й текст.

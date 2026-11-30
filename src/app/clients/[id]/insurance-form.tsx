@@ -31,7 +31,7 @@ export function InsuranceForm({ clientId, status }: { clientId: string; status: 
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           Save insurance status
         </Button>
       </div>

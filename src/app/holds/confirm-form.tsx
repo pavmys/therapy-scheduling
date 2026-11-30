@@ -35,7 +35,7 @@ export function ConfirmForm({ holdId }: { holdId: string }) {
   return (
     <form action={formAction} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="hold_id" value={holdId} />
-      <Button type="submit" size="sm" disabled={pending}>
+      <Button type="submit" size="sm" pending={pending}>
         Confirm
       </Button>
     </form>

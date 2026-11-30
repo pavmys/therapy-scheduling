@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/login/actions";
 import { NavLinks } from "@/app/nav-links";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { LinkPending } from "@/components/ui/link-pending";
 import { cn } from "cn";
 
 const LINKS = {
@@ -70,9 +71,9 @@ export function StaffNav({
           </nav>
           <form action={signOut} className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-muted-foreground sm:inline">{email}</span>
-            <Button type="submit" variant="outline" size="sm">
+            <SubmitButton variant="outline" size="sm">
               Sign out
-            </Button>
+            </SubmitButton>
           </form>
         </div>
       </header>
@@ -82,10 +83,11 @@ export function StaffNav({
             {back ? (
               <Link
                 href={back.href}
-                className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="relative inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
                 {back.label}
+                <LinkPending className="inset-x-0" />
               </Link>
             ) : null}
             <div className="flex flex-wrap items-end justify-between gap-3">

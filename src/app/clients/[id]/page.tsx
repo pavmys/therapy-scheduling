@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
+import { LinkPending } from "@/components/ui/link-pending";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -64,9 +65,10 @@ function ConsentDocumentList({ clientId, docs, staff }: { clientId: string; docs
                 <TableCell className="font-medium">
                   <Link
                     href={consentDocumentPath(clientId, doc.kind)}
-                    className="text-primary underline-offset-4 hover:underline"
+                    className="relative text-primary underline-offset-4 hover:underline"
                   >
                     {consentTitle(doc.kind)}
+                    <LinkPending className="inset-x-0" />
                   </Link>
                 </TableCell>
                 <TableCell className={doc.signed_at ? "tabular-nums" : "text-muted-foreground"}>
