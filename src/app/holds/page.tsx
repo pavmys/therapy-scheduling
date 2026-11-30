@@ -89,11 +89,11 @@ export default async function HoldsPage() {
             <Table data-testid="hold-list">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-muted-foreground">Slot</TableHead>
-                  <TableHead className="text-muted-foreground">Therapist</TableHead>
-                  <TableHead className="text-muted-foreground">Client</TableHead>
-                  <TableHead className="text-muted-foreground">Status</TableHead>
-                  <TableHead className="text-muted-foreground">Action</TableHead>
+                  <TableHead>Slot</TableHead>
+                  <TableHead>Therapist</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -91,8 +91,8 @@ export async function visibleEmails(page: Page): Promise<string[]> {
 /** Сторінка входу і жодних даних клієнтів чи утримань: ні списків, ні картки, ні адрес @example.test. */
 export async function expectLoginOnly(page: Page) {
   await expect(page).toHaveURL((url) => url.pathname === "/login");
-  await expect(page.getByRole("heading", { level: 1, name: "Вхід" })).toBeVisible();
-  await expect(page.getByLabel("Пароль")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeVisible();
   for (const id of ["client-list", "client-card", "hold-list", "slot-list"]) {
     await expect(page.getByTestId(id)).toHaveCount(0);
   }

@@ -14,14 +14,14 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Командний проєкт",
-  description: "Next.js + Supabase + OpenSpec",
+  title: "Practice scheduling",
+  description: "Slots, holds, sessions and client cards for the practice staff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="uk"
+      lang="en"
       className={`${inter.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

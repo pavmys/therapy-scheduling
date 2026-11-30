@@ -114,11 +114,13 @@
 |---|---|---|
 | `Button` | `default`, `secondary`, `outline`, `ghost`, `link`; розміри `sm`, `default` | `default` — одна основна дія на область («Hold», «Confirm», «Create client»); дієслово в підписі; `destructive` — не використовуємо: у WS6–WS7 небезпечних дій немає |
 | `Input` + `Label` | — | у кожного поля `Label` з `htmlFor`; placeholder — не замість підпису |
+| `Textarea` + `Label` | — | багаторядковий текст (запит до чернетки картки); правила — як для `Input` |
 | `NativeSelect` | — | вибір зі списку в серверній формі (терапевт, клієнт); завжди з `Label` або `aria-label` |
 | `Card` | `CardHeader`, `CardTitle`, `CardContent` | групує форму чи список на сторінці |
-| `Table` | — | списки записів (утримання, клієнти); шапка — `text-muted-foreground`, рядки — компактні |
+| `Table` | — | списки записів (утримання, клієнти); шапка — `text-muted-foreground` (за замовчуванням у `TableHead`), рядки — компактні |
 | `Badge` / `StatusBadge` | статуси домену | статус — іконка + підпис + колір, підписи дослівно з вимог PM |
-| `Alert` | `default`, `destructive` | повідомлення про помилку чи результат дії; текст — дослівно з AC |
+| `Alert` | `default`, `destructive`, `success` | `default` — відмова в доступі (з `Lock`) і «Без ролі»; `destructive` — помилка (червоний текст і рамка); `success` — результат дії; текст — дослівно з AC |
+| `ActionMessage` | `ok` — `true` / `false` | результат дії форми й помилка завантаження: обгортка `Alert` `success` з `CircleCheck` і `role="status"` або `Alert` `destructive` з `CircleAlert` і `role="alert"`; у сторінках — замість ручного `Alert` |
 | `Dialog` | — | підтвердження дії, якщо PM його вимагатиме |
 
 Статуси (`StatusBadge`, іконки — `lucide-react`):
