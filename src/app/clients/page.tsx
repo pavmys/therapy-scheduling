@@ -82,7 +82,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
                 name="q"
                 type="search"
                 defaultValue={query}
-                placeholder="Part of name, email or guardian's email"
+                placeholder="Name or email"
               />
             </div>
             <Button type="submit" variant="outline">
@@ -119,10 +119,13 @@ function ClientsResult({
   );
 }
 
+// < 768px рядки таблиці показуються картками (план UI, 4.1): той самий DOM (tbody tr), без дубліката списку.
+const mobileLabel = "text-muted-foreground md:hidden";
+
 function ClientsTable({ clients }: { clients: (ClientView & { id: string })[] }) {
   return (
     <Table data-testid="client-list">
-      <TableHeader>
+      <TableHeader className="max-md:hidden">
         <TableRow>
           <TableHead>Name</TableHead>
           <TableHead>Type</TableHead>
@@ -133,7 +136,7 @@ function ClientsTable({ clients }: { clients: (ClientView & { id: string })[] })
       </TableHeader>
       <TableBody>
         {clients.map((c) => (
-          <TableRow key={c.id}>
+          <TableRow key={c.id} className="max-md:flex max-md:flex-col max-md:gap-1 max-md:py-3 max-md:[&>td]:p-0">
             <TableCell className="font-medium">
               <Link href={`/clients/${c.id}`} className="relative text-primary underline-offset-4 hover:underline">
                 {c.full_name}
@@ -142,9 +145,11 @@ function ClientsTable({ clients }: { clients: (ClientView & { id: string })[] })
             </TableCell>
             <TableCell>{clientTypeLabel(c.client_type)}</TableCell>
             <TableCell className={c.date_of_birth ? "tabular-nums" : "text-muted-foreground"}>
+              <span className={mobileLabel}>Date of birth: </span>
               {orNotProvided(c.date_of_birth)}
             </TableCell>
             <TableCell className={c.session_language ? undefined : "text-muted-foreground"}>
+              <span className={mobileLabel}>Language: </span>
               {orNotProvided(c.session_language)}
             </TableCell>
             <TableCell className="whitespace-normal text-muted-foreground">{clientContact(c)}</TableCell>

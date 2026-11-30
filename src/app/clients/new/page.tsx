@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
 import { ClientForm } from "@/app/clients/client-form";
 import { staffOnlyPage } from "@/app/staff-only";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { accessFor } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { FORBIDDEN_MESSAGE } from "@/lib/clients/messages";
@@ -26,14 +25,7 @@ export default async function NewClientCardPage() {
       width="narrow"
       back={{ href: "/clients", label: "Back to clients" }}
     >
-      <Card>
-        <CardHeader>
-          <h2 className="font-heading text-lg font-semibold">From the intake form</h2>
-        </CardHeader>
-        <CardContent>
-          <ClientForm />
-        </CardContent>
-      </Card>
+      <ClientForm />
     </StaffNav>
   );
 }
