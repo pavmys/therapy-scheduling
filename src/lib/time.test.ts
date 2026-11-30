@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  weekdayShort,
   addDays,
   formatPracticeDateTime,
   isPracticeDate,
@@ -47,5 +48,14 @@ describe("час практики (America/Los_Angeles)", () => {
     expect(isPracticeDate("2026-11-03")).toBe(true);
     expect(isPracticeDate("2026-02-30")).toBe(false);
     expect(isPracticeDate("03.11.2026")).toBe(false);
+  });
+});
+
+describe("день тижня для заголовка дня", () => {
+  it("дата YYYY-MM-DD → скорочена англійська назва, тиждень з понеділка", () => {
+    expect(weekdayShort("2026-11-27")).toBe("Fri");
+    expect(weekdayShort("2026-11-30")).toBe("Mon");
+    expect(weekdayShort("2026-11-29")).toBe("Sun");
+    expect(weekdayShort("2027-01-01")).toBe("Fri");
   });
 });

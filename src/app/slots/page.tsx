@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StaffNav } from "@/app/staff-nav";
@@ -8,13 +9,11 @@ import { accessFor } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { clientSearchFilter } from "@/lib/clients/search";
 import { ActionMessage } from "@/components/ui/action-message";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { dayView } from "@/lib/holds/status";
+import { type DaySlot, daySummary, dayView } from "@/lib/holds/status";
 import {
   addDays,
   formatPracticeDateTime,
@@ -22,7 +21,9 @@ import {
   isPracticeDate,
   practiceDayRange,
   practiceToday,
+  weekdayShort,
 } from "@/lib/time";
+import { SlotsFilters } from "./filters-form";
 import { HoldForm } from "./hold-form";
 
 const navLink = cn(buttonVariants({ variant: "ghost", size: "sm" }), "relative");
@@ -41,7 +42,8 @@ export default async function SlotsPage({ searchParams }: PageProps<"/slots">) {
 
   const params = await searchParams;
   const now = new Date();
-  const date = isPracticeDate(one(params.date)) ? one(params.date) : practiceToday(now);
+  const today = practiceToday(now);
+  const date = isPracticeDate(one(params.date)) ? one(params.date) : today;
   const clientQuery = one(params.client_q);
 
   const { data: therapists } = await supabase
@@ -105,61 +107,33 @@ export default async function SlotsPage({ searchParams }: PageProps<"/slots">) {
       {/* key: при переході «Previous / Next day» React не скидає defaultValue полів — нова форма на кожен вибір. */}
       <Card>
         <CardContent>
-          <form key={`${therapistId}|${date}|${clientQuery}`} className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="slots-therapist">Therapist</Label>
-              <NativeSelect id="slots-therapist" name="therapist" defaultValue={therapistId}>
-                {(therapists ?? []).map((t) => (
-                  <NativeSelectOption key={t.id} value={t.id}>
-                    {t.full_name ?? t.email}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="slots-date">Day</Label>
-              <Input id="slots-date" name="date" type="date" defaultValue={date} className="w-auto tabular-nums" />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="slots-client-q">Find a client</Label>
-              <Input
-                id="slots-client-q"
-                name="client_q"
-                type="search"
-                defaultValue={clientQuery}
-                placeholder="Part of name, email or guardian's email"
-              />
-            </div>
-            <Button type="submit" variant="outline">
-              Show
-            </Button>
-          </form>
+          <SlotsFilters
+            key={`${therapistId}|${date}|${clientQuery}`}
+            therapists={therapists ?? []}
+            therapistId={therapistId}
+            date={date}
+            clientQuery={clientQuery}
+          />
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between text-sm">
-        <Link href={link(addDays(date, -1))} className={navLink}>
-          ← Previous day
-          <LinkPending />
-        </Link>
-        <span className="font-medium tabular-nums">{date}</span>
-        <Link href={link(addDays(date, 1))} className={navLink}>
-          Next day →
-          <LinkPending />
-        </Link>
-      </div>
+      <DayNav date={date} today={today} link={link} />
 
       {loadError ? (
         <ActionMessage ok={false} message="Could not load slots. Try again." />
       ) : (
         <section className="flex flex-col gap-3">
-          {view.message ? <p className="text-sm font-medium">{view.message}</p> : null}
+          {view.message ? <NoFreeSlotsNotice message={view.message} items={view.items} /> : null}
           <ul
             className="divide-y divide-border rounded-lg border bg-card px-4 empty:hidden"
             data-testid="slot-list"
           >
             {view.items.map(({ slot, status, hold }) => (
-              <li key={slot.id} className="flex flex-wrap items-center gap-4 py-2.5 text-sm" data-status={status}>
+              <li
+                key={slot.id}
+                className="flex flex-wrap items-center gap-4 py-2.5 text-sm data-[status=past]:text-muted-foreground"
+                data-status={status}
+              >
                 <span className="w-28 tabular-nums">
                   {formatPracticeTime(new Date(slot.starts_at))}–{formatPracticeTime(new Date(slot.ends_at))}
                 </span>
@@ -179,5 +153,43 @@ export default async function SlotsPage({ searchParams }: PageProps<"/slots">) {
         </section>
       )}
     </StaffNav>
+  );
+}
+
+// «← Previous day · Fri 2026-11-27 · Today · Next day →» (план UI, 3.2).
+function DayNav({ date, today, link }: { date: string; today: string; link: (d: string) => string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-y-1 text-sm">
+      <Link href={link(addDays(date, -1))} className={navLink}>
+        ← Previous day
+        <LinkPending />
+      </Link>
+      <span className="order-first flex w-full items-center justify-center gap-2 sm:order-none sm:w-auto">
+        <span className="font-medium whitespace-nowrap tabular-nums">
+          {weekdayShort(date)} {date}
+        </span>
+        {date === today ? null : (
+          <Link href={link(today)} className={navLink}>
+            Today
+            <LinkPending />
+          </Link>
+        )}
+      </span>
+      <Link href={link(addDays(date, 1))} className={navLink}>
+        Next day →
+        <LinkPending />
+      </Link>
+    </div>
+  );
+}
+
+// Повідомлення PM дослівно (AC-HOLD-18, -24, -33) як інформаційна плашка з підсумком дня (план UI, 3.4).
+function NoFreeSlotsNotice({ message, items }: { message: string; items: DaySlot[] }) {
+  return (
+    <Alert role="status" data-testid="day-summary">
+      <Info aria-hidden="true" />
+      <AlertTitle>{message}</AlertTitle>
+      {items.length > 0 ? <AlertDescription className="tabular-nums">{daySummary(items)}</AlertDescription> : null}
+    </Alert>
   );
 }

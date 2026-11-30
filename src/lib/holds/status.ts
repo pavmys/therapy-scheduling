@@ -93,3 +93,13 @@ export function therapistWeek(slots: SlotRow[], holds: HoldRow[], monday: string
   }
   return days;
 }
+
+const SUMMARY_ORDER: SlotStatus[] = ["free", "held", "confirmed", "past"];
+
+// Підсумок дня для плашки над списком: «1 confirmed · 7 past» (лише статуси, що є в дні).
+export function daySummary(items: DaySlot[]): string {
+  return SUMMARY_ORDER.map((status) => [status, items.filter((i) => i.status === status).length] as const)
+    .filter(([, count]) => count > 0)
+    .map(([status, count]) => `${count} ${status}`)
+    .join(" · ");
+}

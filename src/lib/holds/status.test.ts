@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatPracticeDateTime, practiceWallTimeToInstant, practiceWeekRange } from "@/lib/time";
-import { dayView, holdsList, holdStatus, slotStatus, therapistWeek, type HoldRow, type SlotRow } from "./status";
+import { daySummary, dayView, holdsList, holdStatus, slotStatus, therapistWeek, type HoldRow, type SlotRow } from "./status";
 
 // Дані тестів — у часі практики (America/Los_Angeles), як у критеріях PM.
 const at = (date: string, hour: number, minute = 0) => practiceWallTimeToInstant(date, hour, minute);
@@ -269,5 +269,18 @@ describe("розклад терапевта", () => {
     const [item] = therapistWeek([s], [expired], "2026-11-02", at("2026-11-03", 15)).flatMap((d) => d.items);
     expect(item.status).toBe("free");
     expect(item.hold).toBeUndefined();
+  });
+});
+
+describe("підсумок дня над списком слотів", () => {
+  it("рахує лише наявні статуси в порядку free · held · confirmed · past", () => {
+    const now = at("2026-11-04", 12);
+    const slots = [slot("s9", "2026-11-04", 9), slot("s10", "2026-11-04", 10), slot("s13", "2026-11-04", 13)];
+    const holds = [hold("s13", at("2026-11-03", 8), true)];
+    expect(daySummary(dayView(slots, holds, now).items)).toBe("1 confirmed · 2 past");
+  });
+
+  it("порожній день — порожній підсумок", () => {
+    expect(daySummary([])).toBe("");
   });
 });
