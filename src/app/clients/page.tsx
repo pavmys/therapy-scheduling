@@ -102,11 +102,11 @@ function ClientsTable({ clients }: { clients: (ClientView & { id: string })[] })
     <Table data-testid="client-list">
       <TableHeader>
         <TableRow>
-          <TableHead className="text-muted-foreground">Name</TableHead>
-          <TableHead className="text-muted-foreground">Type</TableHead>
-          <TableHead className="text-muted-foreground">Date of birth</TableHead>
-          <TableHead className="text-muted-foreground">Language</TableHead>
-          <TableHead className="text-muted-foreground">Contact</TableHead>
+          <TableHead>Name</TableHead>
+          <TableHead>Type</TableHead>
+          <TableHead>Date of birth</TableHead>
+          <TableHead>Language</TableHead>
+          <TableHead>Contact</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

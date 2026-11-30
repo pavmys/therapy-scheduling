@@ -53,8 +53,8 @@ function ConsentDocumentList({ clientId, docs, staff }: { clientId: string; docs
         <Table data-testid="consent-list">
           <TableHeader>
             <TableRow>
-              <TableHead className="text-muted-foreground">Document</TableHead>
-              <TableHead className="text-muted-foreground">State</TableHead>
+              <TableHead>Document</TableHead>
+              <TableHead>State</TableHead>
               {staff ? <TableHead className="sr-only">Actions</TableHead> : null}
             </TableRow>
           </TableHeader>

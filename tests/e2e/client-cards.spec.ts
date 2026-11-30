@@ -11,7 +11,7 @@ const CLIENT6 = "client6@example.test";
 // Картки з таким id немає: UUID v4 з нулями, такий база сама не видає (gen_random_uuid — випадкові біти).
 const MISSING_CARD = "/clients/00000000-0000-4000-8000-000000000016";
 const NO_DATA = "жодних даних клієнтів чи утримань на сторінці немає";
-const LOGIN_PAGE = "сторінка входу (заголовок «Вхід», поля Email і Пароль)";
+const LOGIN_PAGE = "сторінка входу (заголовок «Sign in», поля Email і Password)";
 
 test.afterEach(async ({ page }) => attachRuntimeErrors(page));
 
