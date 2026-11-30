@@ -1,9 +1,14 @@
+import { type LucideIcon, SearchX, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { StaffNav } from "@/app/staff-nav";
+import { LinkPending } from "@/components/ui/link-pending";
+import { cn } from "cn";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -37,15 +42,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
       >
         <Card>
           <CardContent className="flex flex-col gap-4">
-            {error ? (
-              <ActionMessage ok={false} message="Could not load clients. Try again." />
-            ) : clients && clients.length > 0 ? (
-              <ClientsTable clients={clients} />
-            ) : (
-              <p className="text-sm text-muted-foreground" data-testid="clients-empty">
-                {clientsEmptyMessage("therapist")}
-              </p>
-            )}
+            <ClientsResult failed={Boolean(error)} clients={clients} emptyIcon={Users}>
+              {clientsEmptyMessage("therapist")}
+            </ClientsResult>
           </CardContent>
         </Card>
       </StaffNav>
@@ -67,8 +66,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
       width="wide"
       description="Find a client card or create one from an intake form."
       actions={
-        <Link href="/clients/new" className={buttonVariants()}>
+        <Link href="/clients/new" className={cn(buttonVariants(), "relative")}>
           New client card
+          <LinkPending />
         </Link>
       }
     >
@@ -89,18 +89,33 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
               Search
             </Button>
           </form>
-          {error ? (
-            <ActionMessage ok={false} message="Could not load clients. Try again." />
-          ) : clients && clients.length > 0 ? (
-            <ClientsTable clients={clients} />
-          ) : (
-            <p className="text-sm text-muted-foreground" data-testid="clients-empty">
-              {clientsEmptyMessage("staff", query)}
-            </p>
-          )}
+          <ClientsResult failed={Boolean(error)} clients={clients} emptyIcon={query ? SearchX : Users}>
+            {clientsEmptyMessage("staff", query)}
+          </ClientsResult>
         </CardContent>
       </Card>
     </StaffNav>
+  );
+}
+
+// Результат завантаження списку: помилка, таблиця або порожній стан (текст — дослівно з AC, у children).
+function ClientsResult({
+  failed,
+  clients,
+  emptyIcon,
+  children,
+}: {
+  failed: boolean;
+  clients: (ClientView & { id: string })[] | null;
+  emptyIcon: LucideIcon;
+  children: ReactNode;
+}) {
+  if (failed) return <ActionMessage ok={false} message="Could not load clients. Try again." />;
+  if (clients && clients.length > 0) return <ClientsTable clients={clients} />;
+  return (
+    <EmptyState icon={emptyIcon} data-testid="clients-empty">
+      {children}
+    </EmptyState>
   );
 }
 
@@ -120,8 +135,9 @@ function ClientsTable({ clients }: { clients: (ClientView & { id: string })[] })
         {clients.map((c) => (
           <TableRow key={c.id}>
             <TableCell className="font-medium">
-              <Link href={`/clients/${c.id}`} className="text-primary underline-offset-4 hover:underline">
+              <Link href={`/clients/${c.id}`} className="relative text-primary underline-offset-4 hover:underline">
                 {c.full_name}
+                <LinkPending className="inset-x-0" />
               </Link>
             </TableCell>
             <TableCell>{clientTypeLabel(c.client_type)}</TableCell>

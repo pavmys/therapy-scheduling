@@ -23,7 +23,7 @@ export function HoldForm({ slotId, clients }: { slotId: string; clients: ClientO
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <Button type="submit" size="sm" disabled={pending}>
+      <Button type="submit" size="sm" pending={pending}>
         Hold
       </Button>
       {state ? <ActionMessage ok={state.ok} message={state.message} /> : null}

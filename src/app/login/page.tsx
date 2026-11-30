@@ -1,5 +1,5 @@
 import { ActionMessage } from "@/components/ui/action-message";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,9 +31,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               <Input id="password" name="password" type="password" autoComplete="current-password" required />
             </div>
             {message ? <ActionMessage ok={false} message={message} /> : null}
-            <Button type="submit">
+            <SubmitButton>
               Sign in
-            </Button>
+            </SubmitButton>
           </form>
         </CardContent>
       </Card>

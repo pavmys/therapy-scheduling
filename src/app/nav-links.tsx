@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
+import { LinkPending } from "@/components/ui/link-pending";
 import { cn } from "cn";
 
 export type NavItem = { href: string; label: string };
@@ -26,10 +27,12 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
+                "relative",
                 active ? "bg-accent text-accent-foreground" : "text-muted-foreground",
               )}
             >
               {item.label}
+              <LinkPending />
             </Link>
           </li>
         );

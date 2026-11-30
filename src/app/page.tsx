@@ -1,7 +1,7 @@
 import { Lock } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { accessFor, NO_ROLE_MESSAGE } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "./login/actions";
@@ -24,9 +24,9 @@ export default async function Home() {
         <AlertDescription className="text-foreground">{NO_ROLE_MESSAGE}</AlertDescription>
       </Alert>
       <form action={signOut}>
-        <Button type="submit" variant="outline">
+        <SubmitButton variant="outline">
           Sign out
-        </Button>
+        </SubmitButton>
       </form>
     </main>
   );

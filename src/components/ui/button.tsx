@@ -1,5 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2Icon } from "lucide-react"
 import { cn } from "cn"
 
 const buttonVariants = cva(
@@ -39,18 +40,30 @@ const buttonVariants = cva(
   }
 )
 
+// pending — дія триває (DESIGN.md, розділ 6, «Завантаження»): кнопка неактивна, aria-busy, спінер перед підписом;
+// підпис не змінюється, щоб розкладка не стрибала, а тести й екранні читачі знаходили кнопку за тим самим ім'ям.
 function Button({
   className,
   variant = "default",
   size = "default",
+  pending = false,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { pending?: boolean }) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
       {...props}
-    />
+    >
+      {pending ? (
+        <Loader2Icon aria-hidden="true" data-icon="inline-start" className="animate-spin" />
+      ) : null}
+      {children}
+    </ButtonPrimitive>
   )
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleCheck, Info } from "lucide-react";
-import { startTransition, useActionState, useState, type MouseEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type MouseEvent } from "react";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,12 +48,14 @@ function DraftRequest({
   onTextChange,
   onDraft,
   pending,
+  drafting,
   result,
 }: {
   text: string;
   onTextChange: (text: string) => void;
   onDraft: (event: MouseEvent<HTMLButtonElement>) => void;
   pending: boolean;
+  drafting: boolean;
   result: IntakeDraftState | null;
 }) {
   return (
@@ -71,7 +73,7 @@ function DraftRequest({
         Don&apos;t paste diagnoses or other health details: name, date of birth, language and contacts are enough.
       </p>
       {/* type="button": Enter у полі картки й далі відправляє «Create client card», а не чернетку. */}
-      <Button type="button" variant="secondary" disabled={pending} onClick={onDraft} className="self-start">
+      <Button type="button" variant="secondary" disabled={pending} pending={drafting} onClick={onDraft} className="self-start">
         Draft from request
       </Button>
       {result ? <DraftMessage result={result} /> : null}
@@ -84,6 +86,8 @@ function DraftRequest({
 function useClientFormActions() {
   const [requestText, setRequestText] = useState("");
   const [clientType, setClientType] = useState("adult");
+  // Яка кнопка запустила дію — спінер лише на ній (DESIGN.md, розділ 6, «Завантаження»).
+  const [intent, setIntent] = useState<"draft" | "create">("create");
   const [state, formAction, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
     const seq = (prev?.seq ?? 0) + 1;
     if (formData.get("intent") === "draft") {
@@ -102,6 +106,7 @@ function useClientFormActions() {
   const askDraft = (event: MouseEvent<HTMLButtonElement>) => {
     const formData = new FormData(event.currentTarget.form ?? undefined);
     formData.set("intent", "draft");
+    setIntent("draft");
     startTransition(() => formAction(formData));
   };
 
@@ -111,6 +116,8 @@ function useClientFormActions() {
     state,
     formAction,
     pending,
+    intent,
+    setIntent,
     askDraft,
     requestText,
     setRequestText,
@@ -127,18 +134,39 @@ function useClientFormActions() {
 // поля; key — нова форма на кожну відповідь, щоб defaultValue показали введене.
 // Чернетка (AC-INTAKE-01…08) лише заповнює поля: картку створює людина кнопкою «Create client card» (AC-INTAKE-03).
 export function ClientForm() {
-  const { state, formAction, pending, askDraft, requestText, setRequestText, clientType, setClientType, created, draft, values } =
-    useClientFormActions();
+  const {
+    state,
+    formAction,
+    pending,
+    intent,
+    setIntent,
+    askDraft,
+    requestText,
+    setRequestText,
+    clientType,
+    setClientType,
+    created,
+    draft,
+    values,
+  } = useClientFormActions();
+  const formRef = useRef<HTMLFormElement>(null);
+  // Після відповіді з помилками фокус — на першому хибному полі (DESIGN.md, розділ 7): видно, з чого почати, а
+  // екранний читач озвучує поле разом із його помилкою (aria-describedby).
+  useEffect(() => {
+    if (state?.kind === "create" && state.result?.errors) {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+  }, [state]);
   const errors = created?.errors ?? {};
   const describe = (field: CardErrorField) => (errors[field] ? `card-error-${field}` : undefined);
   const invalid = (field: CardErrorField) => (errors[field] ? true : undefined);
 
   return (
-    <form key={state?.seq ?? 0} action={formAction} noValidate>
+    <form ref={formRef} key={state?.seq ?? 0} action={formAction} noValidate>
       {/* Поки триває дія, поля не редагуються: відповідь перемальовує форму значеннями на момент запиту, тож пізніші
           правки зникли б (AC-INTAKE-06, -08: поля форми не змінено). FormData знято раніше — у момент відправлення. */}
       <fieldset disabled={pending} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-        <DraftRequest text={requestText} onTextChange={setRequestText} onDraft={askDraft} pending={pending} result={draft} />
+        <DraftRequest text={requestText} onTextChange={setRequestText} onDraft={askDraft} pending={pending} drafting={pending && intent === "draft"} result={draft} />
         <div className="flex flex-col gap-2">
           <Label htmlFor="card-type">Client type</Label>
           <NativeSelect
@@ -241,7 +269,13 @@ export function ClientForm() {
           </div>
         )}
         {created && !created.errors ? <ActionMessage ok={created.ok} message={created.message} /> : null}
-        <Button type="submit" disabled={pending} className="self-start">
+        <Button
+          type="submit"
+          disabled={pending}
+          pending={pending && intent === "create"}
+          onClick={() => setIntent("create")}
+          className="self-start"
+        >
           Create client card
         </Button>
       </fieldset>
