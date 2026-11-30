@@ -1,6 +1,7 @@
-import { SearchX, Users } from "lucide-react";
+import { type LucideIcon, SearchX, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { StaffNav } from "@/app/staff-nav";
 import { LinkPending } from "@/components/ui/link-pending";
 import { cn } from "cn";
@@ -41,15 +42,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
       >
         <Card>
           <CardContent className="flex flex-col gap-4">
-            {error ? (
-              <ActionMessage ok={false} message="Could not load clients. Try again." />
-            ) : clients && clients.length > 0 ? (
-              <ClientsTable clients={clients} />
-            ) : (
-              <EmptyState icon={Users} data-testid="clients-empty">
-                {clientsEmptyMessage("therapist")}
-              </EmptyState>
-            )}
+            <ClientsResult failed={Boolean(error)} clients={clients} emptyIcon={Users}>
+              {clientsEmptyMessage("therapist")}
+            </ClientsResult>
           </CardContent>
         </Card>
       </StaffNav>
@@ -94,18 +89,33 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
               Search
             </Button>
           </form>
-          {error ? (
-            <ActionMessage ok={false} message="Could not load clients. Try again." />
-          ) : clients && clients.length > 0 ? (
-            <ClientsTable clients={clients} />
-          ) : (
-            <EmptyState icon={query ? SearchX : Users} data-testid="clients-empty">
-              {clientsEmptyMessage("staff", query)}
-            </EmptyState>
-          )}
+          <ClientsResult failed={Boolean(error)} clients={clients} emptyIcon={query ? SearchX : Users}>
+            {clientsEmptyMessage("staff", query)}
+          </ClientsResult>
         </CardContent>
       </Card>
     </StaffNav>
+  );
+}
+
+// Результат завантаження списку: помилка, таблиця або порожній стан (текст — дослівно з AC, у children).
+function ClientsResult({
+  failed,
+  clients,
+  emptyIcon,
+  children,
+}: {
+  failed: boolean;
+  clients: (ClientView & { id: string })[] | null;
+  emptyIcon: LucideIcon;
+  children: ReactNode;
+}) {
+  if (failed) return <ActionMessage ok={false} message="Could not load clients. Try again." />;
+  if (clients && clients.length > 0) return <ClientsTable clients={clients} />;
+  return (
+    <EmptyState icon={emptyIcon} data-testid="clients-empty">
+      {children}
+    </EmptyState>
   );
 }
 

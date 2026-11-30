@@ -48,7 +48,7 @@ function texts(node: unknown, out: string[] = []): string[] {
   }
   if (typeof node === "object" && "props" in node) {
     const el = node as { type: unknown; props: Record<string, unknown> };
-    if (typeof el.type === "function" && el.type.name === "ClientsTable") {
+    if (typeof el.type === "function" && ["ClientsTable", "ClientsResult"].includes(el.type.name)) {
       return texts((el.type as (p: unknown) => unknown)(el.props), out);
     }
     // Основна дія сторінки — у пропсі `actions` заголовка StaffNav (ADR 0009), вміст — у `children`.
