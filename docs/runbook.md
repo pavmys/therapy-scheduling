@@ -4,11 +4,13 @@
 евакуації на стіні: о 2-й ночі його не вигадують, а виконують. Кожен розділ відповідає на три питання: як
 зрозуміти, що це саме воно; що зробити першим; як перевірити, що допомогло.
 
-Останнє оновлення: 2026-11-27, версія продукту: реліз-кандидат `v1.0.0` (тег — після приймання PM).
+Останнє оновлення: 2026-11-30, версія продукту: реліз-кандидат `v1.0.0` (тег — після приймання PM).
 
 Взято з шаблону `materials/ops-kit/docs/runbook.template.md`
 (https://github.com/koldovsky/2026-quitcode-11-devops-operations-hw), факти про Vercel Hobby і Supabase Free —
-станом на 09.11.2026 (гайди WS11), окрема база staging — ADR 0008.
+станом на 09.11.2026 (гайди WS11). Рішення: окрема база staging — ADR 0007
+([docs/decisions/0007-staging-database.md](decisions/0007-staging-database.md)), preview з PR на базі staging — ADR 0008
+([docs/decisions/0008-preview-on-staging-db.md](decisions/0008-preview-on-staging-db.md)).
 
 ## Хто отримує алерт і кого кликати
 
@@ -36,6 +38,7 @@
 | Здоров'я | `<адреса>/api/health` → `{"ok":true,"sha":"…","env":"…","appEnv":"…","supabaseRef":"…","db":"ok","reason":""}` |
 | Прогони smoke | Actions → `smoke` (job `prod` — прод, job `deploy` — preview і staging) |
 | Vercel | проєкт `therapy-scheduling` → Deployments, Logs; регіон функцій `dub1` |
+| Supabase — де проєкти | обидва (прод і staging) — в одній організації Supabase акаунта розробника; Dashboard → ця організація → проєкт за ref |
 | Supabase — прод | проєкт `therapy-scheduling`, ref `uthmwvubjxghsoimeeje` → Logs, Advisors; Vercel Production |
 | Supabase — staging | проєкт `therapy-scheduling-staging`, ref `hybpxpocqbxrkedomsbe` → Logs, Advisors; Vercel Preview (усі гілки); міграції — CI, job `db-deploy-staging` перед `db-deploy` |
 | Статус-сторінки провайдерів | vercel-status.com (регіон `dub1`, Functions) · status.supabase.com · githubstatus.com · status.openrouter.ai |
@@ -62,6 +65,13 @@
    сторінка не означає, що з нашим проєктом усе гаразд (пауза бази, ліміти, наш код).
 3. **Прод чи ні?** Job `deploy` (preview, staging) — користувачі практики не постраждали: SEV3, виправляємо в
    робочому порядку. Job `prod` — визначте SEV за матрицею PM і напишіть у групу «беру, SEV<N>».
+   Для SEV1–2 перше повідомлення — за шаблоном (PM з нього пише клієнту за `docs/incident-message.md`):
+
+   ```text
+   беру, SEV<N>
+   Що бачать працівники практики: <напр. «не можуть увійти», «розклад не відкривається»>
+   Наступне оновлення: до <ГГ:ХХ за Києвом> (не пізніше ніж за 30 хв)
+   ```
 4. **Спершу зупинити шкоду, потім шукати причину.** Якщо прод зламав останній деплой — відкат (розділ 2), потім
    розбір. На Hobby журнали Vercel живуть **1 годину**: збережіть потрібні рядки в issue одразу.
 5. **Розбір** — з агентом у профілі «лише пропонує» (розділ 7) або вручну. Агент пропонує, виправляє людина.
@@ -107,7 +117,8 @@ Supabase Free ставить проєкт на паузу після 7 днів 
 мігрує.
 
 1. Supabase Dashboard → **той проєкт, що на паузі** (звірте ref із `supabaseRef` у health) → **Resume project**.
-   Скільки триває відновлення, документація не каже — кілька хвилин.
+   Скільки триває відновлення, документація не каже; у нас (Resume проду 26.11.2026) — ≈ 5 хв. **Якщо за 15 хв
+   база не піднялась — повідомте PM у групі** і перевірте status.supabase.com.
 2. Повторіть smoke (Actions → smoke → Run workflow; для staging — поле `url` з адресою staging) — зелений.
 3. Запишіть у групу, коли була пауза і скільки тривала. Прод на паузі — SEV1 за матрицею PM.
 
@@ -155,6 +166,10 @@ Supabase Free ставить проєкт на паузу після 7 днів 
 - **Міграції** — лише CI: на злитті в `main` спершу `db-deploy-staging` (база staging), потім `db-deploy` (прод).
   Упала на staging — прод не мігрує; виправлення — нова міграція вперед. Сид staging — Actions → CI → Run workflow
   на `main` з `include_seed_staging`.
+- **Перед UAT — у PM Therapist є вільні слоти.** Перевірка: увійти на staging як `pm-therapist@example.test` → «My
+  schedule» показує вільні слоти найближчих робочих днів. Немає — Actions → CI → Run workflow на `main` з
+  `include_seed_staging`; якщо в журналі job `db-deploy-staging` лише «hash update» (сид уже колись виконувався, SQL не
+  запущено) — вміст `supabase/seed.sql` у SQL Editor проєкту staging (лише вставка даних, повторно безпечно).
 - **Дріл** — лише на staging, без міграцій і без видалення даних.
 - Змінна лише для гілки: `APP_ENV=staging` (Vercel → Environment Variables → Preview → Branch `staging`).
 

@@ -7,7 +7,7 @@
 |---|---|
 | Дата інциденту | 2026-11-27 |
 | Автори | черговий розробник |
-| Статус | чернетка (чекає розбору PM) |
+| Статус | після розбору PM (https://github.com/pavmys/therapy-scheduling/pull/80#issuecomment-7277762758) |
 | Серйозність | SEV3 — «зламано лише staging», за матрицею PM: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling-spec/blob/main/docs/operations.md (розділ 2) |
 | Середовище | `staging` (навчальний дріл; прод і база проду не постраждали) |
 | Issue дрілу | https://github.com/pavmys/therapy-scheduling/issues/79 (передбачення сигналу записано до поломки) |
@@ -16,16 +16,17 @@
 ## Підсумок
 
 Після перезбірки staging з хибною адресою бази (у змінній для гілки `staging` змінено один символ) тестова
-версія 16 хвилин не могла звернутися до своєї бази. Автоматична перевірка після деплою помітила збій через ≈ 14 с
+версія 16 хвилин не могла звернутися до своєї бази. Автоматична перевірка після деплою помітила збій через 17 с
 і надіслала повідомлення в Telegram-групу. Агент у режимі «лише пропонує» знайшов причину. Людина видалила хибне
 перевизначення й перезібрала staging.
 
 ## Вплив (мовою користувача)
 
-На тестовій версії (staging) з 12:08:32 до ≈ 12:25 UTC сторінка входу відкривалась, але увійти й побачити картки
+На тестовій версії 27.11 з 14:08 до ≈ 14:25 за Києвом сторінка входу відкривалась, але увійти й побачити картки
 клієнтів, слоти чи розклад було неможливо: застосунок не діставався до бази. Робоча версія (прод) і працівники
 практики не постраждали. Дані не втрачено й не змінено: база staging весь час працювала, до неї просто не
-зверталися. Чи заходив хтось на staging у цей час — не перевірялось; приймання PM у цей час не планувалось.
+зверталися. PM у цей час тестову версію не відкривав: прогони приймання PM були 26.11, не 27.11 (підтвердження
+PM: https://github.com/pavmys/therapy-scheduling/pull/80#issuecomment-7277762758).
 
 ## Хронологія
 
@@ -34,12 +35,13 @@
 | Час | Подія | Доказ |
 |---|---|---|
 | 12:04:21 | Норма: smoke staging зелений, `supabaseRef` …omsbe, `db` ok | https://github.com/pavmys/therapy-scheduling/actions/runs/45995563674 |
-| 12:04–12:07 | Зміна, яка зламала: нове перевизначення `NEXT_PUBLIC_SUPABASE_URL` (Preview, гілка `staging`) з одним хибним символом у ref | issue #79 (план дрілу); значення не наводимо |
+| 12:06:53 | Зміна, яка зламала: нове перевизначення `NEXT_PUBLIC_SUPABASE_URL` (Preview, гілка `staging`) з одним хибним символом у ref | подія Vercel `env-variable-add` (журнал подій акаунта, `uev_90kNwun9…`, Vercel MCP `list_user_events`); значення не наводимо |
 | 12:07:36 | Redeploy staging (`dpl_8E8d91…`, `m55py7hpf`, той самий коміт `b341adf`) | стенограма, частина 2: Vercel `source: "redeploy"` |
 | 12:08:32 | **T0** — деплой staging готовий (Ready) | стенограма, частина 2 (Vercel MCP) |
 | 12:08:49 | **T1 — сигнал і алерт:** smoke червоний (`/api/health` 503, `db` down, `status-0`), «Алерт надіслано в Telegram» | https://github.com/pavmys/therapy-scheduling/actions/runs/45996168800 ; [знімок](../ops/ws11-drill-alert.png) |
 | 12:16–12:20 | Розбір агентом у профілі «лише пропонує» | стенограма, частина 2 |
-| ≈ 12:24 | Людина видалила хибне перевизначення, Redeploy | issue #79, коментар T2 |
+| 12:23:47 | Людина видалила хибне перевизначення | подія Vercel `env-variable-delete` (`uev_fXN9eICy…`, Vercel MCP `list_user_events`) |
+| 12:24:05 | Redeploy staging з виправленням (`blo5gll4v`, коміт `b341adf`) | подія Vercel `deployment` (`uev_nCWizYM6…`, Vercel MCP `list_user_events`) |
 | 12:25:03 | **T2** — smoke staging зелений, `supabaseRef` …omsbe, `db` ok | https://github.com/pavmys/therapy-scheduling/actions/runs/45998437375 |
 
 ## Виявлення
@@ -93,9 +95,9 @@
 
 | Дія | Власник | Перевірка, якою вона стала | Посилання |
 |---|---|---|---|
-| Smoke звіряє `supabaseRef` з очікуваним ref (staging і preview — `SUPABASE_STAGING_REF`, прод — `SUPABASE_PROD_REF`) і пише прямо «ref не той» | розробник | перевірка в `scripts/smoke.mjs` + тест `tests/scripts/smoke-supabase-ref.test.ts` | https://github.com/pavmys/therapy-scheduling/pull/81 |
-| Перевірка формату `NEXT_PUBLIC_SUPABASE_URL` під час збірки (ref — 20 малих латинських літер) | розробник | prebuild-крок; збірка падає, alias лишається на зеленому деплої | не зроблено |
-| `/api/health` пише `reason` і `supabaseRef` у журнал при `db` ≠ ok (без секретів) | розробник | рядок у Vercel Logs | не зроблено |
+| Smoke звіряє `supabaseRef` з очікуваним ref (staging і preview — `SUPABASE_STAGING_REF`, прод — `SUPABASE_PROD_REF`) і пише прямо «ref не той» | розробник | перевірка в `scripts/smoke.mjs` + тест `tests/scripts/smoke-supabase-ref.test.ts` | зроблено 2026-11-27: https://github.com/pavmys/therapy-scheduling/pull/81 ; зелений CI на `main` з новим тестом (5 тестів): https://github.com/pavmys/therapy-scheduling/actions/runs/46000346197 |
+| Перевірка формату `NEXT_PUBLIC_SUPABASE_URL` під час збірки (ref — 20 малих латинських літер) | розробник | prebuild-крок; збірка падає, alias лишається на зеленому деплої | не зроблено: https://github.com/pavmys/therapy-scheduling/issues/86 |
+| `/api/health` пише `reason` і `supabaseRef` у журнал при `db` ≠ ok (без секретів) | розробник | рядок у Vercel Logs | не зроблено: https://github.com/pavmys/therapy-scheduling/issues/87 |
 | PM у Telegram-групі алертів (відкрите питання `operations.md`, розділ 4) | розробник і PM | алерт дрілу отримали обидва | зроблено 2026-11-27 |
 
 ## Додатки
